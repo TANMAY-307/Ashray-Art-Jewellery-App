@@ -7,6 +7,7 @@ function render(){
   else if(state.screen==='login') html = renderAuth();
   else if(state.screen==='years') html = renderShellScreen(renderYears());
   else if(state.screen==='clients') html = renderShellScreen(renderClients());
+  else if(state.screen==='profits') html = renderShellScreen(renderProfits());
   else if(state.screen==='client') html = renderShellScreen(renderClientDetail());
   html += renderModal();
   html += renderCardMenu();
@@ -173,6 +174,7 @@ function renderClients(){
     <div class="page-actions">
       <input class="search-input no-print" placeholder="Search client..." value="${esc(state.clientSearch)}" data-bind="client-search">
       <button class="btn btn-ghost" data-action="open-reports">Reports</button>
+      <button class="btn btn-ghost" data-action="goto-profits">Profits</button>
       ${y && isOwner()? `<button class="btn btn-ghost" data-action="toggle-year-status" data-id="${y.id}">${y.status==='Closed'?'Reopen year':'Close year'}</button>`:''}
       <button class="btn btn-primary" data-action="open-add-client">+ Add new client</button>
     </div>
@@ -192,6 +194,63 @@ function renderClients(){
     ${!yearClosed()? `<div class="card add-card" data-action="open-add-client"><div class="plus">+</div><div style="font-size:13px;">Add new client</div></div>`:''}
   </div>
   ${filtered.length===0? `<div class="empty-state"><div class="big">${q? 'No matching clients':'No clients yet'}</div>${q? 'Try a different search.':'Add your first client for this year.'}</div>`:''}
+  `;
+}
+
+/* ============================= PROFITS SCREEN ============================= */
+function renderProfits(){
+  const y = currentYear();
+  const year = y ? y.year : '';
+  const summary = profitSummary(state.clients[state.currentYearId]||[], year);
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  return `
+  <div class="page-head profits-head">
+    <div>
+      <button type="button" class="back-btn no-print" data-action="goto-clients">&larr; Back to Clients</button>
+      <div class="page-eyebrow">Year ${year} · Automatically calculated</div>
+      <div class="page-title">Profits</div>
+    </div>
+    <div class="profits-note">Based on all Silver Sent transactions in ${year}</div>
+  </div>
+  <div class="profit-stat-grid">
+    <div class="profit-stat-card">
+      <div class="stat-label">Total Earnings</div>
+      <div class="profit-stat-value num">${fmtINR(summary.totalEarnings)}</div>
+      <div class="stat-sub">Across all clients</div>
+    </div>
+    <div class="profit-stat-card">
+      <div class="stat-label">Total Pairs Made</div>
+      <div class="profit-stat-value num">${summary.totalPairs.toLocaleString('en-IN',{maximumFractionDigits:2})}</div>
+      <div class="stat-sub">Across all clients</div>
+    </div>
+  </div>
+  <div class="profit-table-wrap">
+    <div class="profit-table-title">
+      <div>
+        <div class="panel-title">Monthly profit breakdown</div>
+        <div class="profit-table-caption">Only transactions dated in ${year} are included.</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="profit-table">
+        <thead><tr><th>Month</th><th>Clients</th><th>Pairs Made</th><th>Total Earnings</th></tr></thead>
+        <tbody>
+          ${summary.rows.map(row=>`<tr>
+            <td><span class="profit-month">${monthNames[row.index]}</span></td>
+            <td class="num">${row.clients}</td>
+            <td class="num">${row.pairs.toLocaleString('en-IN',{maximumFractionDigits:2})}</td>
+            <td class="num profit-earnings">${fmtINR(row.earnings)}</td>
+          </tr>`).join('')}
+        </tbody>
+        <tfoot><tr>
+          <td>Year total</td><td>—</td>
+          <td class="num">${summary.totalPairs.toLocaleString('en-IN',{maximumFractionDigits:2})}</td>
+          <td class="num">${fmtINR(summary.totalEarnings)}</td>
+        </tr></tfoot>
+      </table>
+    </div>
+  </div>
   `;
 }
 
