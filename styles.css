@@ -367,6 +367,23 @@
   .total-bar .t-item{font-size:12.5px;color:var(--ink-dim);}
   .total-bar .t-item b{color:var(--ink);font-size:14px;margin-left:6px;}
 
+  /* ---------- Year profits ---------- */
+  .profits-head{margin-bottom:22px;}
+  .profits-note{font-size:12.5px;color:var(--ink-faint);padding:9px 12px;background:var(--surface-2);border:1px solid var(--border-soft);border-radius:6px;}
+  .profit-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:20px;max-width:680px;}
+  .profit-stat-card{background:linear-gradient(135deg,var(--card-bg),var(--surface-2));border:1px solid var(--border);border-radius:var(--radius);padding:19px 20px;position:relative;overflow:hidden;}
+  .profit-stat-card::after{content:'';position:absolute;right:0;top:0;bottom:0;width:3px;background:var(--gold);}
+  .profit-stat-value{font-family:var(--font-body);font-size:28px;font-weight:700;letter-spacing:-.02em;color:var(--green);}
+  .profit-table-wrap{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
+  .profit-table-wrap .table-wrap{border-radius:7px;}
+  .profit-table-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+  .profit-table-title .panel-title{margin:0 0 4px;}
+  .profit-table-caption{font-size:12px;color:var(--ink-faint);}
+  .profit-table th:not(:first-child), .profit-table td:not(:first-child){text-align:right;}
+  .profit-table tfoot td{padding:14px 16px;background:var(--surface-2);border-top:1px solid var(--border);font-weight:700;color:var(--ink);}
+  .profit-month{font-weight:600;color:var(--ink);}
+  .profit-earnings{color:var(--green);font-weight:700;}
+
   /* ---------- Modal ---------- */
   .modal-overlay{
     position:fixed;inset:0;background:rgba(43,37,32,0.45);backdrop-filter:blur(2px);
@@ -400,4 +417,7 @@
     .shell{padding:0 16px 60px;}
     .page-title{font-size:24px;}
     .stat-grid{grid-template-columns:1fr 1fr;}
+    .profit-stat-grid{grid-template-columns:1fr;}
+    .profit-table-wrap{padding:14px;}
+    .profits-note{width:100%;}
   }
