@@ -53,3 +53,37 @@ function monthlyAgg(l, year){
   l.silverReceived.forEach(e=>{ if(!e.date) return; const d=new Date(e.date+'T00:00:00'); if(d.getFullYear()===Number(year)) recv[d.getMonth()] += e.finalWeight; });
   return {sent,recv};
 }
+
+/* Profit figures are derived from the existing Silver Sent ledger.  A pair is
+   recorded when jewellery is made, and its earning is the saved transaction
+   amount (pair × pair price).  Nothing is persisted for this report. */
+function profitSummary(clients, year){
+  const months = Array.from({length:12}, ()=>({clients:new Set(), pairs:0, earnings:0}));
+  const selectedYear = Number(year);
+
+  (clients||[]).forEach(client=>{
+    (client.silverSent||[]).forEach(entry=>{
+      if(!entry.date) return;
+      const date = new Date(entry.date+'T00:00:00');
+      if(isNaN(date) || date.getFullYear()!==selectedYear) return;
+      const month = months[date.getMonth()];
+      const pairs = Number(entry.pair)||0;
+      const earnings = entry.amount==null || entry.amount==='' ? pairs*(Number(entry.pairPrice)||0) : Number(entry.amount)||0;
+      month.clients.add(client.id);
+      month.pairs += pairs;
+      month.earnings += earnings;
+    });
+  });
+
+  const rows = months.map((month, index)=>({
+    index,
+    clients:month.clients.size,
+    pairs:month.pairs,
+    earnings:month.earnings
+  }));
+  return {
+    rows,
+    totalPairs:rows.reduce((sum,row)=>sum+row.pairs,0),
+    totalEarnings:rows.reduce((sum,row)=>sum+row.earnings,0)
+  };
+}
