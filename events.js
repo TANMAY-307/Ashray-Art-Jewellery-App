@@ -90,6 +90,10 @@ rootEl.addEventListener('click', async (e)=>{
       attachClientsListener(state.currentYearId);
       state.screen='clients'; render(); break;
 
+    case 'goto-profits':
+      state.currentClientId = null;
+      state.screen='profits'; render(); break;
+
     case 'goto-client':
       state.currentClientId = id;
       state.clientTab='dashboard';
